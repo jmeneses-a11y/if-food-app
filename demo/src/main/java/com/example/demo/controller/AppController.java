@@ -1,5 +1,9 @@
 package com.example.demo.controller;
 
+import java.io.IOException;
+import java.util.Base64;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -7,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.example.demo.model.Pedido;
 import com.example.demo.model.Produto;
@@ -29,31 +34,50 @@ public class AppController {
     @Autowired
     private PedidoRepository pedidoRepo;
 
-    // 1. PÁGINA INICIAL (VITRINE DE PRODUTOS DO IF)
     @GetMapping("/")
-    public String index(Model model, HttpSession session) {
+    public String index(Model model, HttpSession session, @RequestParam(required = false) String erro) {
         Usuario logado = (Usuario) session.getAttribute("usuarioLogado");
         model.addAttribute("usuario", logado);
-        model.addAttribute("produtos", produtoRepo.findByQuantidadeGreaterThan(0));
+        model.addAttribute("erro", erro);
+        model.addAttribute("produtos", produtoRepo.findByQuantidadeGreaterThanAndAtivoTrue(0));
+        
+        if (logado != null && "VENDEDOR".equals(logado.getTipo())) {
+            model.addAttribute("meusProdutos", produtoRepo.findByVendedorAndAtivoTrue(logado));
+        }
         return "index";
     }
 
-    // 2. CADASTRO DE ALUNO (COMPRADOR OU VENDEDOR)
+    // CADASTRO COM VALIDAÇÃO DE E-MAIL INSTITUCIONAL DO IF
     @PostMapping("/cadastrar-usuario")
     public String cadastrarUsuario(Usuario usuario, HttpSession session) {
+        String email = usuario.getEmailInstitucional() != null ? usuario.getEmailInstitucional().trim().toLowerCase() : "";
+        
+        if (!email.contains("@") || (!email.contains("if") && !email.endsWith(".edu.br"))) {
+            return "redirect:/?erro=Use um e-mail institucional valido do IF (ex: nome@aluno.if...edu.br)";
+        }
+
+        usuario.setEmailInstitucional(email);
+        if (usuario.getTelefone() != null) {
+            usuario.setTelefone(usuario.getTelefone().replaceAll("\\D", ""));
+        }
         usuarioRepo.save(usuario);
         session.setAttribute("usuarioLogado", usuario);
         return "redirect:/";
     }
 
-    // 3. LOGIN E LOGOUT
+    // LOGIN COM E-MAIL INSTITUCIONAL (OU MATRÍCULA)
     @PostMapping("/login")
-    public String login(@RequestParam String matricula, @RequestParam String senha, HttpSession session) {
-        Usuario usuario = usuarioRepo.findByMatriculaAndSenha(matricula, senha);
+    public String login(@RequestParam String loginInput, @RequestParam String senha, HttpSession session) {
+        String valor = loginInput.trim().toLowerCase();
+        Usuario usuario = usuarioRepo.findByEmailInstitucionalAndSenha(valor, senha);
+        if (usuario == null) {
+            usuario = usuarioRepo.findByMatriculaAndSenha(loginInput.trim(), senha);
+        }
         if (usuario != null) {
             session.setAttribute("usuarioLogado", usuario);
+            return "redirect:/";
         }
-        return "redirect:/";
+        return "redirect:/?erro=E-mail institucional/matricula ou senha invalidos.";
     }
 
     @GetMapping("/logout")
@@ -62,18 +86,51 @@ public class AppController {
         return "redirect:/";
     }
 
-    // 4. VENDEDOR CADASTRA NOVO PRODUTO
+    // CADASTRAR PRODUTO COM FOTO
     @PostMapping("/cadastrar-produto")
-    public String cadastrarProduto(Produto produto, HttpSession session) {
+    public String cadastrarProduto(Produto produto,
+                                   @RequestParam("arquivoFoto") MultipartFile arquivoFoto,
+                                   HttpSession session) throws IOException {
         Usuario logado = (Usuario) session.getAttribute("usuarioLogado");
         if (logado != null && "VENDEDOR".equals(logado.getTipo())) {
+            if (arquivoFoto != null && !arquivoFoto.isEmpty()) {
+                String tipoArquivo = arquivoFoto.getContentType();
+                String base64 = Base64.getEncoder().encodeToString(arquivoFoto.getBytes());
+                produto.setFotoBase64("data:" + tipoArquivo + ";base64," + base64);
+            }
+            produto.setAtivo(true);
             produto.setVendedor(logado);
             produtoRepo.save(produto);
         }
         return "redirect:/";
     }
 
-    // 5. COMPRADOR RESERVA PRODUTO PARA O INTERVALO
+    // ATUALIZAR ESTOQUE
+    @PostMapping("/atualizar-estoque/{id}")
+    public String atualizarEstoque(@PathVariable Long id, @RequestParam Integer novaQuantidade, HttpSession session) {
+        Usuario logado = (Usuario) session.getAttribute("usuarioLogado");
+        Produto produto = produtoRepo.findById(id).orElse(null);
+        if (logado != null && produto != null && produto.getVendedor().getId().equals(logado.getId())) {
+            produto.setQuantidade(novaQuantidade);
+            produtoRepo.save(produto);
+        }
+        return "redirect:/";
+    }
+
+    // EXCLUIR PRODUTO
+    @PostMapping("/excluir-produto/{id}")
+    public String excluirProduto(@PathVariable Long id, HttpSession session) {
+        Usuario logado = (Usuario) session.getAttribute("usuarioLogado");
+        Produto produto = produtoRepo.findById(id).orElse(null);
+        if (logado != null && produto != null && produto.getVendedor().getId().equals(logado.getId())) {
+            produto.setAtivo(false);
+            produto.setQuantidade(0);
+            produtoRepo.save(produto);
+        }
+        return "redirect:/";
+    }
+
+    // RESERVAR PEDIDO EXPRESS
     @PostMapping("/reservar/{produtoId}")
     public String reservar(@PathVariable Long produtoId,
                            @RequestParam Integer quantidade,
@@ -82,31 +139,93 @@ public class AppController {
         Usuario logado = (Usuario) session.getAttribute("usuarioLogado");
         Produto produto = produtoRepo.findById(produtoId).orElse(null);
 
-        if (logado != null && produto != null && produto.getQuantidade() >= quantidade) {
-            // Desconta do estoque
+        if (logado != null && produto != null && produto.isAtivo() && produto.getQuantidade() >= quantidade) {
             produto.setQuantidade(produto.getQuantidade() - quantidade);
             produtoRepo.save(produto);
 
-            // Cria o pedido de reserva
             Pedido pedido = new Pedido();
             pedido.setComprador(logado);
             pedido.setProduto(produto);
             pedido.setQuantidade(quantidade);
             pedido.setHorarioRetirada(horarioRetirada);
+            pedido.setStatus("RESERVADO");
             pedidoRepo.save(pedido);
         }
         return "redirect:/meus-pedidos";
     }
 
-    // 6. TELA DE PEDIDOS (TANTO DO COMPRADOR QUANTO DO VENDEDOR)
+    // TELA DE PEDIDOS + RELATÓRIO DE VENDAS DO VENDEDOR
     @GetMapping("/meus-pedidos")
     public String meusPedidos(Model model, HttpSession session) {
         Usuario logado = (Usuario) session.getAttribute("usuarioLogado");
         if (logado == null) return "redirect:/";
 
+        List<Pedido> compras = pedidoRepo.findByComprador(logado);
+        List<Pedido> vendas = pedidoRepo.findByProdutoVendedor(logado);
+
+        // Cálculo do relatório de vendas (pedidos entregues e reservados)
+        double totalFaturado = 0.0;
+        int totalItensVendidos = 0;
+        for (Pedido v : vendas) {
+            if ("ENTREGUE".equals(v.getStatus())) {
+                totalFaturado += v.getQuantidade() * v.getProduto().getPreco();
+                totalItensVendidos += v.getQuantidade();
+            }
+        }
+
         model.addAttribute("usuario", logado);
-        model.addAttribute("compras", pedidoRepo.findByComprador(logado));
-        model.addAttribute("vendas", pedidoRepo.findByProdutoVendedor(logado));
+        model.addAttribute("compras", compras);
+        model.addAttribute("vendas", vendas);
+        model.addAttribute("totalFaturado", totalFaturado);
+        model.addAttribute("totalItensVendidos", totalItensVendidos);
         return "pedidos";
+    }
+
+    // MARCAR COMO PRONTO PARA RETIRADA (NOTIFICAÇÃO DE STATUS)
+    @PostMapping("/pedido/pronto/{id}")
+    public String pedidoPronto(@PathVariable Long id, HttpSession session) {
+        Usuario logado = (Usuario) session.getAttribute("usuarioLogado");
+        Pedido pedido = pedidoRepo.findById(id).orElse(null);
+
+        if (logado != null && pedido != null && pedido.getProduto().getVendedor().getId().equals(logado.getId())) {
+            pedido.setStatus("PRONTO");
+            pedidoRepo.save(pedido);
+        }
+        return "redirect:/meus-pedidos";
+    }
+
+    // MARCAR COMO ENTREGUE
+    @PostMapping("/pedido/entregar/{id}")
+    public String entregarPedido(@PathVariable Long id, HttpSession session) {
+        Usuario logado = (Usuario) session.getAttribute("usuarioLogado");
+        Pedido pedido = pedidoRepo.findById(id).orElse(null);
+
+        if (logado != null && pedido != null && pedido.getProduto().getVendedor().getId().equals(logado.getId())) {
+            pedido.setStatus("ENTREGUE");
+            pedidoRepo.save(pedido);
+        }
+        return "redirect:/meus-pedidos";
+    }
+
+    // CANCELAR E DEVOLVER AO ESTOQUE
+    @PostMapping("/pedido/cancelar/{id}")
+    public String cancelarPedido(@PathVariable Long id, HttpSession session) {
+        Usuario logado = (Usuario) session.getAttribute("usuarioLogado");
+        Pedido pedido = pedidoRepo.findById(id).orElse(null);
+
+        if (logado != null && pedido != null && ("RESERVADO".equals(pedido.getStatus()) || "PRONTO".equals(pedido.getStatus()))) {
+            boolean ehComprador = pedido.getComprador().getId().equals(logado.getId());
+            boolean ehVendedor = pedido.getProduto().getVendedor().getId().equals(logado.getId());
+
+            if (ehComprador || ehVendedor) {
+                pedido.setStatus("CANCELADO");
+                pedidoRepo.save(pedido);
+
+                Produto produto = pedido.getProduto();
+                produto.setQuantidade(produto.getQuantidade() + pedido.getQuantidade());
+                produtoRepo.save(produto);
+            }
+        }
+        return "redirect:/meus-pedidos";
     }
 }
