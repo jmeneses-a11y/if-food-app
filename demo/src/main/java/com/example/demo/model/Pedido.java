@@ -13,62 +13,39 @@ public class Pedido {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne // Aluno que está reservando o lanche
+    @ManyToOne
     private Usuario comprador;
 
-    @ManyToOne // Produto escolhido
+    @ManyToOne
     private Produto produto;
 
     private Integer quantidade;
-    private String horarioRetirada; // Ex: "Intervalo Manhã (09:30)" ou "Intervalo Tarde (15:30)"
-    private String status = "RESERVADO"; // RESERVADO, ENTREGUE, CANCELADO
+    private String horarioRetirada;
+    private String formaPagamento; // PIX ou DINHEIRO
+    private String detalheTroco;   // Ex: "Não precisa de troco" ou "Troco para R$ 20,00"
+    private String status;         // RESERVADO, PRONTO, ENTREGUE, CANCELADO
 
-    // Getters e Setters
-    public Long getId() {
-        return id;
-    }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+    public Usuario getComprador() { return comprador; }
+    public void setComprador(Usuario comprador) { this.comprador = comprador; }
 
-    public Usuario getComprador() {
-        return comprador;
-    }
+    public Produto getProduto() { return produto; }
+    public void setProduto(Produto produto) { this.produto = produto; }
 
-    public void setComprador(Usuario comprador) {
-        this.comprador = comprador;
-    }
+    public Integer getQuantidade() { return quantidade; }
+    public void setQuantidade(Integer quantidade) { this.quantidade = quantidade; }
 
-    public Produto getProduto() {
-        return produto;
-    }
+    public String getHorarioRetirada() { return horarioRetirada; }
+    public void setHorarioRetirada(String horarioRetirada) { this.horarioRetirada = horarioRetirada; }
 
-    public void setProduto(Produto produto) {
-        this.produto = produto;
-    }
+    public String getFormaPagamento() { return formaPagamento; }
+    public void setFormaPagamento(String formaPagamento) { this.formaPagamento = formaPagamento; }
 
-    public Integer getQuantidade() {
-        return quantidade;
-    }
+    public String getDetalheTroco() { return detalheTroco; }
+    public void setDetalheTroco(String detalheTroco) { this.detalheTroco = detalheTroco; }
 
-    public void setQuantidade(Integer quantidade) {
-        this.quantidade = quantidade;
-    }
-
-    public String getHorarioRetirada() {
-        return horarioRetirada;
-    }
-
-    public void setHorarioRetirada(String horarioRetirada) {
-        this.horarioRetirada = horarioRetirada;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
-    }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
 }

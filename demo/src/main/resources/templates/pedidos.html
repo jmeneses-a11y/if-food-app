@@ -4,122 +4,204 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Meus Pedidos | IF-FOOD</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f4f7f5;
+        }
+        .navbar-iffood {
+            background: linear-gradient(135deg, #065f46 0%, #16a34a 100%);
+        }
+        .order-card {
+            border: none;
+            border-radius: 20px;
+            transition: transform 0.2s;
+        }
+        .order-card:hover {
+            transform: translateY(-3px);
+        }
+        .stat-card {
+            border: none;
+            border-radius: 20px;
+            color: white;
+        }
+        .stat-green {
+            background: linear-gradient(135deg, #059669, #10b981);
+        }
+        .stat-blue {
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+        }
+        .pulse-ready {
+            animation: pulse 1.8s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.5); }
+            70% { box-shadow: 0 0 0 10px rgba(14, 165, 233, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
+        }
+    </style>
 </head>
-<body class="bg-light">
+<body>
 
-<nav class="navbar navbar-dark bg-success shadow-sm mb-4">
+<nav class="navbar navbar-dark navbar-iffood sticky-top shadow-sm py-3 mb-4">
     <div class="container">
-        <a class="navbar-brand fw-bold" href="/">🍔 IF-FOOD</a>
-        <a href="/" class="btn btn-light btn-sm fw-bold">Voltar ao Cardápio</a>
+        <a class="navbar-brand fw-bold fs-4 d-flex align-items-center gap-2" href="/">
+            <span class="bg-white text-success rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">🍔</span>
+            <span>IF-FOOD</span>
+        </a>
+        <a href="/" class="btn btn-light btn-sm rounded-pill fw-bold px-3">
+            <i class="bi bi-arrow-left me-1"></i> Voltar ao Cardápio
+        </a>
     </div>
 </nav>
 
-<div class="container">
+<div class="container pb-5">
+
     <!-- MINHAS RESERVAS (COMPRADOR) -->
-    <h4 class="mb-3">Meus Pedidos Express</h4>
-    <div class="table-responsive mb-5">
-        <table class="table table-bordered bg-white shadow-sm align-middle">
-            <thead class="table-success">
-                <tr>
-                    <th>Produto</th>
-                    <th>Qtd / Total</th>
-                    <th>Retirada</th>
-                    <th>Status / Notificação</th>
-                    <th>Vendedor</th>
-                    <th>Ações</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:each="c : ${compras}">
-                    <td><strong th:text="${c.produto.nome}"></strong> (<span th:text="${c.produto.sabor}"></span>)</td>
-                    <td><span th:text="${c.quantidade}"></span>x — R$ <span th:text="${#numbers.formatDecimal(c.quantidade * c.produto.preco, 1, 2)}"></span></td>
-                    <td th:text="${c.horarioRetirada}"></td>
-                    <td>
-                        <span th:if="${c.status == 'RESERVADO'}" class="badge bg-warning text-dark">RESERVADO (Aguardando preparo)</span>
-                        <span th:if="${c.status == 'PRONTO'}" class="badge bg-info text-dark">🔔 PRONTO PARA RETIRADA!</span>
-                        <span th:if="${c.status == 'ENTREGUE'}" class="badge bg-success">ENTREGUE</span>
-                        <span th:if="${c.status == 'CANCELADO'}" class="badge bg-danger">CANCELADO</span>
-                    </td>
-                    <td>
-                        <span th:text="${c.produto.vendedor.nome}"></span><br>
-                        <a th:href="@{'https://wa.me/55' + ${c.produto.vendedor.telefone} + '?text=Olá! Fiz um Pedido Express de ' + ${c.quantidade} + ' ' + ${c.produto.nome} + ' pelo IF-FOOD para ' + ${c.horarioRetirada}}"
-                           target="_blank" class="btn btn-success btn-sm mt-1">💬 WhatsApp</a>
-                    </td>
-                    <td>
-                        <form th:if="${c.status == 'RESERVADO' or c.status == 'PRONTO'}" th:action="@{'/pedido/cancelar/' + ${c.id}}" method="post">
-                            <button class="btn btn-outline-danger btn-sm">Cancelar</button>
-                        </form>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+    <h4 class="fw-bold mb-3"><i class="bi bi-bag-heart-fill text-success me-2"></i>Meus Pedidos Express</h4>
+
+    <div th:if="${#lists.isEmpty(compras)}" class="card border-0 rounded-4 p-4 text-center shadow-sm mb-5">
+        <p class="text-muted mb-2">Você ainda não reservou nenhum lanche hoje.</p>
+        <div><a href="/" class="btn btn-success rounded-pill px-4">Explorar Cardápio</a></div>
     </div>
 
-    <!-- PAINEL DO VENDEDOR: RELATÓRIO DE VENDAS + ENCOMENDAS -->
+    <div class="row g-3 mb-5" th:if="${not #lists.isEmpty(compras)}">
+        <div class="col-md-6" th:each="c : ${compras}">
+            <div class="card order-card shadow-sm p-4 h-100">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <h5 class="fw-bold mb-0" th:text="${c.produto.nome}">Produto</h5>
+                        <small class="text-muted">Sabor: <span th:text="${c.produto.sabor}"></span></small>
+                    </div>
+                    <span class="fs-5 fw-bold text-success">
+                        R$ <span th:text="${#numbers.formatDecimal(c.quantidade * c.produto.preco, 1, 2)}"></span>
+                    </span>
+                </div>
+
+                <div class="d-flex gap-2 flex-wrap my-2">
+                    <span class="badge bg-light text-dark border rounded-pill px-3 py-2">
+                        <i class="bi bi-box-seam me-1"></i> <span th:text="${c.quantidade}"></span> un.
+                    </span>
+                    <span class="badge bg-light text-dark border rounded-pill px-3 py-2">
+                        <i class="bi bi-clock-fill text-warning me-1"></i> <span th:text="${c.horarioRetirada}"></span>
+                    </span>
+                    <span class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill px-3 py-2">
+    <i class="bi bi-wallet2 me-1"></i> <span th:text="${c.formaPagamento}"></span> — <span th:text="${c.detalheTroco}"></span>
+</span>
+                </div>
+
+                <!-- STATUS VISUAL -->
+                <div class="my-3">
+                    <span th:if="${c.status == 'RESERVADO'}" class="badge bg-warning text-dark rounded-pill px-3 py-2">
+                        ⏳ Reservado — Aguardando preparo
+                    </span>
+                    <span th:if="${c.status == 'PRONTO'}" class="badge bg-info text-dark rounded-pill px-3 py-2 pulse-ready">
+                        🔔 PRONTO! Pode ir retirar no intervalo
+                    </span>
+                    <span th:if="${c.status == 'ENTREGUE'}" class="badge bg-success rounded-pill px-3 py-2">
+                        ✅ Entregue com sucesso
+                    </span>
+                    <span th:if="${c.status == 'CANCELADO'}" class="badge bg-danger rounded-pill px-3 py-2">
+                        ❌ Pedido Cancelado
+                    </span>
+                </div>
+
+                <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div class="small">
+                        Vendedor: <strong th:text="${c.produto.vendedor.nome}"></strong>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a th:href="@{'https://wa.me/55' + ${c.produto.vendedor.telefone} + '?text=Olá! Fiz um Pedido Express de ' + ${c.quantidade} + ' ' + ${c.produto.nome} + ' pelo IF-FOOD para ' + ${c.horarioRetirada}}"
+                           target="_blank" class="btn btn-success btn-sm rounded-pill px-3">
+                            <i class="bi bi-whatsapp"></i> WhatsApp
+                        </a>
+                        <form th:if="${c.status == 'RESERVADO' or c.status == 'PRONTO'}" th:action="@{'/pedido/cancelar/' + ${c.id}}" method="post">
+                            <button class="btn btn-outline-danger btn-sm rounded-pill px-3">Cancelar</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAINEL DO VENDEDOR: RELATÓRIO + ENCOMENDAS -->
     <div th:if="${usuario.tipo == 'VENDEDOR'}">
+        <hr class="my-4">
+        <h4 class="fw-bold mb-3 text-success"><i class="bi bi-bar-chart-fill me-2"></i>Painel de Gestão & Vendas</h4>
+
         <div class="row g-3 mb-4">
             <div class="col-md-6">
-                <div class="card border-success shadow-sm p-3">
-                    <span class="text-muted small">Relatório de Vendas — Total Faturado (Entregues)</span>
-                    <h3 class="text-success fw-bold mb-0">R$ <span th:text="${#numbers.formatDecimal(totalFaturado, 1, 2)}">0.00</span></h3>
+                <div class="card stat-card stat-green shadow-sm p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="small opacity-75">Total Faturado (Pedidos Entregues)</span>
+                            <h2 class="fw-bold mb-0 mt-1">R$ <span th:text="${#numbers.formatDecimal(totalFaturado, 1, 2)}">0.00</span></h2>
+                        </div>
+                        <i class="bi bi-cash-coin fs-1 opacity-50"></i>
+                    </div>
                 </div>
             </div>
             <div class="col-md-6">
-                <div class="card border-primary shadow-sm p-3">
-                    <span class="text-muted small">Relatório de Vendas — Itens Entregues</span>
-                    <h3 class="text-primary fw-bold mb-0"><span th:text="${totalItensVendidos}">0</span> unidades</h3>
+                <div class="card stat-card stat-blue shadow-sm p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="small opacity-75">Lanches Entregues no Campus</span>
+                            <h2 class="fw-bold mb-0 mt-1"><span th:text="${totalItensVendidos}">0</span> unidades</h2>
+                        </div>
+                        <i class="bi bi-bag-check fs-1 opacity-50"></i>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <h4 class="mb-3 text-success">Encomendas Recebidas</h4>
-        <div class="table-responsive">
-            <table class="table table-bordered bg-white shadow-sm align-middle">
-                <thead class="table-dark">
-                    <tr>
-                        <th>Comprador</th>
-                        <th>Produto</th>
-                        <th>Qtd / Total</th>
-                        <th>Retirada</th>
-                        <th>Status</th>
-                        <th>Ações</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="v : ${vendas}">
-                        <td>
-                            <strong th:text="${v.comprador.nome}"></strong><br>
-                            <a th:href="@{'https://wa.me/55' + ${v.comprador.telefone} + '?text=Olá ' + ${v.comprador.nome} + '! Seu Pedido Express do IF-FOOD (' + ${v.produto.nome} + ') está PRONTO para retirada!'}"
-                               target="_blank" class="btn btn-success btn-sm mt-1">💬 Avisar no WhatsApp</a>
-                        </td>
-                        <td><span th:text="${v.produto.nome}"></span> (<span th:text="${v.produto.sabor}"></span>)</td>
-                        <td><span th:text="${v.quantidade}"></span>x — R$ <span th:text="${#numbers.formatDecimal(v.quantidade * v.produto.preco, 1, 2)}"></span></td>
-                        <td th:text="${v.horarioRetirada}"></td>
-                        <td>
-                            <span class="badge"
-                                  th:classappend="${v.status == 'RESERVADO' ? 'bg-warning text-dark' : (v.status == 'PRONTO' ? 'bg-info text-dark' : (v.status == 'ENTREGUE' ? 'bg-success' : 'bg-danger'))}"
-                                  th:text="${v.status}"></span>
-                        </td>
-                        <td>
-                            <div th:if="${v.status == 'RESERVADO' or v.status == 'PRONTO'}" class="d-flex gap-1 flex-wrap">
-                                <form th:if="${v.status == 'RESERVADO'}" th:action="@{'/pedido/pronto/' + ${v.id}}" method="post">
-                                    <button class="btn btn-info btn-sm">🔔 Pedido Pronto</button>
-                                </form>
-                                <form th:action="@{'/pedido/entregar/' + ${v.id}}" method="post">
-                                    <button class="btn btn-primary btn-sm">✓ Entregue</button>
-                                </form>
-                                <form th:action="@{'/pedido/cancelar/' + ${v.id}}" method="post">
-                                    <button class="btn btn-outline-danger btn-sm">Cancelar</button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
+        <h5 class="fw-bold mb-3">Encomendas Recebidas</h5>
+        <div class="row g-3">
+            <div class="col-md-6" th:each="v : ${vendas}">
+                <div class="card order-card shadow-sm p-4 h-100 border-start border-4 border-success">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <span class="badge bg-light text-dark border mb-1">Cliente: <strong th:text="${v.comprador.nome}"></strong></span>
+                            <h5 class="fw-bold mb-0"><span th:text="${v.quantidade}"></span>x <span th:text="${v.produto.nome}"></span> (<span th:text="${v.produto.sabor}"></span>)</h5>
+                        </div>
+                        <span class="fw-bold text-success fs-5">R$ <span th:text="${#numbers.formatDecimal(v.quantidade * v.produto.preco, 1, 2)}"></span></span>
+                    </div>
+
+                    <p class="small text-muted mb-3">
+                        <i class="bi bi-clock me-1"></i> Retirada: <strong th:text="${v.horarioRetirada}"></strong> |
+                        Status: <strong th:text="${v.status}"></strong>
+                    </p>
+                    <div class="mb-3">
+    <span class="badge bg-warning text-dark rounded-pill px-3 py-2">
+        <i class="bi bi-cash-stack me-1"></i> Pagamento: <strong th:text="${v.formaPagamento}"></strong> (<span th:text="${v.detalheTroco}"></span>)
+    </span>
 </div>
 
+                    <div class="mt-auto d-flex gap-2 flex-wrap">
+                        <a th:href="@{'https://wa.me/55' + ${v.comprador.telefone} + '?text=Olá ' + ${v.comprador.nome} + '! Seu Pedido Express do IF-FOOD (' + ${v.produto.nome} + ') está PRONTO para retirada!'}"
+                           target="_blank" class="btn btn-success btn-sm rounded-pill px-3">
+                            <i class="bi bi-whatsapp"></i> Chamar Cliente
+                        </a>
+
+                        <form th:if="${v.status == 'RESERVADO'}" th:action="@{'/pedido/pronto/' + ${v.id}}" method="post">
+                            <button class="btn btn-info btn-sm rounded-pill px-3 fw-semibold">🔔 Avisar Pronto</button>
+                        </form>
+
+                        <form th:if="${v.status == 'RESERVADO' or v.status == 'PRONTO'}" th:action="@{'/pedido/entregar/' + ${v.id}}" method="post">
+                            <button class="btn btn-primary btn-sm rounded-pill px-3 fw-semibold">✅ Marcar Entregue</button>
+                        </form>
+
+                        <form th:if="${v.status == 'RESERVADO' or v.status == 'PRONTO'}" th:action="@{'/pedido/cancelar/' + ${v.id}}" method="post">
+                            <button class="btn btn-outline-danger btn-sm rounded-pill px-3">Cancelar</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
 </body>
 </html>

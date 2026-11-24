@@ -47,13 +47,12 @@ public class AppController {
         return "index";
     }
 
-    // CADASTRO COM VALIDAÇÃO DE E-MAIL INSTITUCIONAL DO IF
     @PostMapping("/cadastrar-usuario")
     public String cadastrarUsuario(Usuario usuario, HttpSession session) {
         String email = usuario.getEmailInstitucional() != null ? usuario.getEmailInstitucional().trim().toLowerCase() : "";
         
         if (!email.contains("@") || (!email.contains("if") && !email.endsWith(".edu.br"))) {
-            return "redirect:/?erro=Use um e-mail institucional valido do IF (ex: nome@aluno.if...edu.br)";
+            return "redirect:/?erro=Use+um+email+institucional+valido+do+IF";
         }
 
         usuario.setEmailInstitucional(email);
@@ -65,7 +64,6 @@ public class AppController {
         return "redirect:/";
     }
 
-    // LOGIN COM E-MAIL INSTITUCIONAL (OU MATRÍCULA)
     @PostMapping("/login")
     public String login(@RequestParam String loginInput, @RequestParam String senha, HttpSession session) {
         String valor = loginInput.trim().toLowerCase();
@@ -77,7 +75,7 @@ public class AppController {
             session.setAttribute("usuarioLogado", usuario);
             return "redirect:/";
         }
-        return "redirect:/?erro=E-mail institucional/matricula ou senha invalidos.";
+        return "redirect:/?erro=Email+institucional+ou+senha+invalidos";
     }
 
     @GetMapping("/logout")
@@ -86,7 +84,6 @@ public class AppController {
         return "redirect:/";
     }
 
-    // CADASTRAR PRODUTO COM FOTO
     @PostMapping("/cadastrar-produto")
     public String cadastrarProduto(Produto produto,
                                    @RequestParam("arquivoFoto") MultipartFile arquivoFoto,
@@ -105,7 +102,6 @@ public class AppController {
         return "redirect:/";
     }
 
-    // ATUALIZAR ESTOQUE
     @PostMapping("/atualizar-estoque/{id}")
     public String atualizarEstoque(@PathVariable Long id, @RequestParam Integer novaQuantidade, HttpSession session) {
         Usuario logado = (Usuario) session.getAttribute("usuarioLogado");
@@ -117,7 +113,6 @@ public class AppController {
         return "redirect:/";
     }
 
-    // EXCLUIR PRODUTO
     @PostMapping("/excluir-produto/{id}")
     public String excluirProduto(@PathVariable Long id, HttpSession session) {
         Usuario logado = (Usuario) session.getAttribute("usuarioLogado");
@@ -130,31 +125,52 @@ public class AppController {
         return "redirect:/";
     }
 
-    // RESERVAR PEDIDO EXPRESS
     @PostMapping("/reservar/{produtoId}")
     public String reservar(@PathVariable Long produtoId,
                            @RequestParam Integer quantidade,
                            @RequestParam String horarioRetirada,
+                           @RequestParam String formaPagamento,
+                           @RequestParam(required = false) String precisaTroco,
+                           @RequestParam(required = false) String valorTroco,
+                           @RequestParam(required = false) String confirmouPix,
                            HttpSession session) {
         Usuario logado = (Usuario) session.getAttribute("usuarioLogado");
         Produto produto = produtoRepo.findById(produtoId).orElse(null);
 
-        if (logado != null && produto != null && produto.isAtivo() && produto.getQuantidade() >= quantidade) {
-            produto.setQuantidade(produto.getQuantidade() - quantidade);
-            produtoRepo.save(produto);
-
-            Pedido pedido = new Pedido();
-            pedido.setComprador(logado);
-            pedido.setProduto(produto);
-            pedido.setQuantidade(quantidade);
-            pedido.setHorarioRetirada(horarioRetirada);
-            pedido.setStatus("RESERVADO");
-            pedidoRepo.save(pedido);
+        if (logado == null || produto == null || !produto.isAtivo() || produto.getQuantidade() < quantidade) {
+            return "redirect:/?erro=Nao+foi+possivel+realizar+a+reserva.+Verifique+o+estoque.";
         }
+
+        if ("PIX".equals(formaPagamento) && confirmouPix == null) {
+            return "redirect:/?erro=Para+reservar+via+PIX,+efetue+o+pagamento+e+marque+a+confirmacao.";
+        }
+
+        produto.setQuantidade(produto.getQuantidade() - quantidade);
+        produtoRepo.save(produto);
+
+        Pedido pedido = new Pedido();
+        pedido.setComprador(logado);
+        pedido.setProduto(produto);
+        pedido.setQuantidade(quantidade);
+        pedido.setHorarioRetirada(horarioRetirada);
+        pedido.setFormaPagamento(formaPagamento);
+
+        if ("DINHEIRO".equals(formaPagamento)) {
+            if ("SIM".equals(precisaTroco) && valorTroco != null && !valorTroco.trim().isEmpty()) {
+                pedido.setDetalheTroco("Troco para R$ " + valorTroco.trim());
+            } else {
+                pedido.setDetalheTroco("Nao precisa de troco");
+            }
+        } else {
+            pedido.setDetalheTroco("Pago antecipado via PIX");
+        }
+
+        pedido.setStatus("RESERVADO");
+        pedidoRepo.save(pedido);
+
         return "redirect:/meus-pedidos";
     }
 
-    // TELA DE PEDIDOS + RELATÓRIO DE VENDAS DO VENDEDOR
     @GetMapping("/meus-pedidos")
     public String meusPedidos(Model model, HttpSession session) {
         Usuario logado = (Usuario) session.getAttribute("usuarioLogado");
@@ -163,7 +179,6 @@ public class AppController {
         List<Pedido> compras = pedidoRepo.findByComprador(logado);
         List<Pedido> vendas = pedidoRepo.findByProdutoVendedor(logado);
 
-        // Cálculo do relatório de vendas (pedidos entregues e reservados)
         double totalFaturado = 0.0;
         int totalItensVendidos = 0;
         for (Pedido v : vendas) {
@@ -181,7 +196,6 @@ public class AppController {
         return "pedidos";
     }
 
-    // MARCAR COMO PRONTO PARA RETIRADA (NOTIFICAÇÃO DE STATUS)
     @PostMapping("/pedido/pronto/{id}")
     public String pedidoPronto(@PathVariable Long id, HttpSession session) {
         Usuario logado = (Usuario) session.getAttribute("usuarioLogado");
@@ -194,7 +208,6 @@ public class AppController {
         return "redirect:/meus-pedidos";
     }
 
-    // MARCAR COMO ENTREGUE
     @PostMapping("/pedido/entregar/{id}")
     public String entregarPedido(@PathVariable Long id, HttpSession session) {
         Usuario logado = (Usuario) session.getAttribute("usuarioLogado");
@@ -207,7 +220,6 @@ public class AppController {
         return "redirect:/meus-pedidos";
     }
 
-    // CANCELAR E DEVOLVER AO ESTOQUE
     @PostMapping("/pedido/cancelar/{id}")
     public String cancelarPedido(@PathVariable Long id, HttpSession session) {
         Usuario logado = (Usuario) session.getAttribute("usuarioLogado");

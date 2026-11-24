@@ -3,137 +3,337 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>IF-FOOD | Empreendedorismo e Pedidos Express</title>
+    <title>IF-FOOD | Lanches & Empreendedorismo no Campus</title>
+    <!-- Fonte moderna Poppins + Bootstrap 5 + Bootstrap Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --if-green: #16a34a;
+            --if-dark: #0f5132;
+            --if-accent: #f59e0b;
+            --bg-soft: #f4f7f5;
+        }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-soft);
+            color: #1f2937;
+        }
+        /* Navbar translúcida */
+        .navbar-iffood {
+            background: linear-gradient(135deg, #065f46 0%, #16a34a 100%);
+            backdrop-filter: blur(10px);
+        }
+        /* Banner Hero Jovem */
+        .hero-banner {
+            background: linear-gradient(135deg, #064e3b 0%, #15803d 60%, #22c55e 100%);
+            border-radius: 24px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-banner::after {
+            content: "🍔🍕🥤🧁";
+            position: absolute;
+            right: -10px;
+            bottom: -15px;
+            font-size: 5rem;
+            opacity: 0.14;
+            transform: rotate(-10deg);
+            pointer-events: none;
+        }
+        /* Cards de Produto Interativos */
+        .product-card {
+            border: none;
+            border-radius: 20px;
+            transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background: #ffffff;
+        }
+        .product-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 30px rgba(22, 163, 74, 0.14) !important;
+        }
+        .product-img-wrapper {
+            position: relative;
+            height: 195px;
+            overflow: hidden;
+            border-radius: 20px 20px 0 0;
+            background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+        }
+        .product-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.35s ease;
+        }
+        .product-card:hover .product-img-wrapper img {
+            transform: scale(1.06);
+        }
+        .price-pill {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            background: #111827;
+            color: #fff;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+        .stock-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(255, 255, 255, 0.92);
+            color: #065f46;
+            font-weight: 600;
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 50px;
+        }
+        /* Botões e inputs modernos */
+        .btn-express {
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            border: none;
+            color: white;
+            font-weight: 600;
+            border-radius: 12px;
+            padding: 10px;
+            transition: all 0.2s;
+        }
+        .btn-express:hover {
+            filter: brightness(1.08);
+            transform: scale(1.02);
+            color: white;
+        }
+        .search-box {
+            border-radius: 50px;
+            border: 2px solid transparent;
+            padding: 12px 22px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            transition: all 0.2s;
+        }
+        .search-box:focus {
+            border-color: #22c55e;
+            box-shadow: 0 8px 25px rgba(34, 197, 94, 0.2);
+        }
+        .auth-card {
+            border: none;
+            border-radius: 24px;
+        }
+        .nav-pills .nav-link {
+            border-radius: 50px;
+            font-weight: 600;
+            color: #4b5563;
+        }
+        .nav-pills .nav-link.active {
+            background-color: var(--if-green);
+            color: white;
+        }
+    </style>
 </head>
-<body class="bg-light">
+<body>
 
-<nav class="navbar navbar-dark bg-success shadow-sm mb-4">
+<!-- NAVBAR -->
+<nav class="navbar navbar-dark navbar-iffood sticky-top shadow-sm py-3">
     <div class="container">
-        <a class="navbar-brand fw-bold" href="/">🍔 IF-FOOD</a>
-        <div th:if="${usuario != null}" class="text-white d-flex align-items-center gap-2 flex-wrap">
-            <span class="small">Olá, <strong th:text="${usuario.nome}">Aluno</strong> (<span th:text="${usuario.tipo}"></span>)</span>
-            <a href="/meus-pedidos" class="btn btn-light btn-sm fw-bold">Meus Pedidos</a>
-            <a href="/logout" class="btn btn-outline-light btn-sm">Sair</a>
+        <a class="navbar-brand fw-bold fs-4 d-flex align-items-center gap-2" href="/">
+            <span class="bg-white text-success rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">🍔</span>
+            <span>IF-FOOD</span>
+        </a>
+
+        <div th:if="${usuario != null}" class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="text-white small d-none d-md-inline me-2">
+                Salve, <strong th:text="${usuario.nome}">Aluno</strong>!
+                <span class="badge bg-warning text-dark ms-1" th:text="${usuario.tipo}"></span>
+            </span>
+            <a href="/meus-pedidos" class="btn btn-light btn-sm rounded-pill fw-semibold px-3 shadow-sm">
+                <i class="bi bi-bag-check-fill text-success me-1"></i> Meus Pedidos
+            </a>
+            <a href="/logout" class="btn btn-outline-light btn-sm rounded-pill px-3">Sair</a>
         </div>
     </div>
 </nav>
 
-<div class="container">
+<div class="container py-4">
 
-    <!-- MENSAGEM DE ALERTA / VALIDAÇÃO -->
-    <div th:if="${erro != null}" class="alert alert-danger alert-dismissible fade show" role="alert">
-        <span th:text="${erro}"></span>
+    <!-- ALERTA DE ERRO -->
+    <div th:if="${erro != null}" class="alert alert-danger rounded-4 shadow-sm border-0 d-flex align-items-center justify-content-between mb-4" role="alert">
+        <div><i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${erro}"></span></div>
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
 
-    <!-- LOGIN E CADASTRO INSTITUCIONAL -->
-    <div th:if="${usuario == null}" class="row g-4 mb-5">
-        <div class="col-md-5">
-            <div class="card shadow-sm p-4 h-100">
-                <h5 class="mb-3">Entrar no IF-FOOD</h5>
-                <form action="/login" method="post">
-                    <input type="text" name="loginInput" class="form-control mb-2" placeholder="E-mail Institucional ou Matrícula" required>
-                    <input type="password" name="senha" class="form-control mb-3" placeholder="Sua Senha" required>
-                    <button class="btn btn-success w-100">Entrar</button>
-                </form>
-            </div>
-        </div>
-
-        <div class="col-md-7">
-            <div class="card shadow-sm p-4 h-100">
-                <h5 class="mb-3">Primeiro acesso? Cadastre-se com seu E-mail do IF</h5>
-                <form action="/cadastrar-usuario" method="post" class="row g-2">
-                    <div class="col-md-6">
-                        <input type="text" name="nome" class="form-control" placeholder="Nome Completo" required>
-                    </div>
-                    <div class="col-md-6">
-                        <input type="email" name="emailInstitucional" class="form-control" placeholder="E-mail Institucional (@aluno.if...)" required>
-                    </div>
-                    <div class="col-md-4">
-                        <input type="text" name="matricula" class="form-control" placeholder="Matrícula" required>
-                    </div>
-                    <div class="col-md-4">
-                        <input type="text" name="telefone" class="form-control" placeholder="WhatsApp com DDD" required>
-                    </div>
-                    <div class="col-md-4">
-                        <input type="password" name="senha" class="form-control" placeholder="Crie uma Senha" required>
-                    </div>
-                    <div class="col-md-8">
-                        <select name="tipo" class="form-select" required>
-                            <option value="COMPRADOR">Quero comprar lanches (Pedido Express)</option>
-                            <option value="VENDEDOR">Quero vender meus produtos no IF</option>
-                        </select>
-                    </div>
-                    <div class="col-md-4">
-                        <button class="btn btn-primary w-100">Criar Conta</button>
-                    </div>
-                </form>
+    <!-- HERO BANNER + BUSCA INSTANTÂNEA -->
+    <div class="hero-banner p-4 p-md-5 mb-4 shadow">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <span class="badge bg-warning text-dark rounded-pill px-3 py-2 mb-3 fw-semibold">
+                    ⚡ Sem fila no intervalo!
+                </span>
+                <h1 class="fw-bold display-6 mb-2">Bateu aquela fome no intervalo?</h1>
+                <p class="opacity-90 mb-4">
+                    Reserve lanches feitos pelos próprios estudantes do IF e retire na hora marcada. Apoie o empreendedorismo no campus!
+                </p>
+                <!-- Barra de busca interativa -->
+                <div class="position-relative" style="max-width: 480px;">
+                    <input type="text" id="campoBusca" onkeyup="filtrarProdutos()" class="form-control search-box ps-5" placeholder="Buscar bolo, salgado, brigadeiro, sabor...">
+                    <i class="bi bi-search text-success position-absolute top-50 start-0 translate-middle-y ms-3 fs-5"></i>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- PAINEL DO VENDEDOR -->
-    <div th:if="${usuario != null and usuario.tipo == 'VENDEDOR'}" class="card shadow-sm p-4 mb-4 border-success">
-        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-            <h5 class="text-success mb-0">+ Anunciar Novo Produto</h5>
-            <a href="/meus-pedidos" class="btn btn-outline-success btn-sm fw-bold">Ver Encomendas e Relatório de Vendas</a>
+    <!-- LOGIN E CADASTRO EM ABAS INTERATIVAS (SE DESLOGADO) -->
+    <div th:if="${usuario == null}" class="row justify-content-center mb-5">
+        <div class="col-lg-8">
+            <div class="card auth-card shadow-sm p-4">
+                <ul class="nav nav-pills nav-fill bg-light p-1 rounded-pill mb-4" id="authTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="login-tab" data-bs-toggle="pill" data-bs-target="#tab-login" type="button">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Já tenho conta
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="cadastro-tab" data-bs-toggle="pill" data-bs-target="#tab-cadastro" type="button">
+                            <i class="bi bi-person-plus-fill me-1"></i> Criar conta com E-mail do IF
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <!-- ABA LOGIN -->
+                    <div class="tab-pane fade show active" id="tab-login">
+                        <form action="/login" method="post" class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold text-muted">E-mail Institucional ou Matrícula</label>
+                                <input type="text" name="loginInput" class="form-control rounded-3 py-2" placeholder="ex: nome@aluno.if...edu.br" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold text-muted">Senha</label>
+                                <input type="password" name="senha" class="form-control rounded-3 py-2" placeholder="••••••••" required>
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button class="btn btn-success w-100 rounded-3 py-2 fw-bold">Entrar</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- ABA CADASTRO -->
+                    <div class="tab-pane fade" id="tab-cadastro">
+                        <form action="/cadastrar-usuario" method="post" class="row g-3">
+                            <div class="col-md-6">
+                                <input type="text" name="nome" class="form-control rounded-3" placeholder="Seu Nome Completo" required>
+                            </div>
+                            <div class="col-md-6">
+                                <input type="email" name="emailInstitucional" class="form-control rounded-3" placeholder="E-mail Institucional (@aluno.if...)" required>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" name="matricula" class="form-control rounded-3" placeholder="Matrícula" required>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" name="telefone" class="form-control rounded-3" placeholder="WhatsApp com DDD" required>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="password" name="senha" class="form-control rounded-3" placeholder="Crie uma Senha" required>
+                            </div>
+                            <div class="col-md-8">
+                                <select name="tipo" class="form-select rounded-3 fw-medium" required>
+                                    <option value="COMPRADOR">😋 Quero comprar lanches (Pedido Express)</option>
+                                    <option value="VENDEDOR">🚀 Quero vender meus produtos no IF</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <button class="btn btn-primary w-100 rounded-3 fw-bold">Cadastrar Agora</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAINEL DO VENDEDOR (INTERATIVO) -->
+    <div th:if="${usuario != null and usuario.tipo == 'VENDEDOR'}" class="card border-0 rounded-4 shadow-sm p-4 mb-5">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h5 class="fw-bold text-success mb-0"><i class="bi bi-shop me-2"></i>Minha Lojinha no IF</h5>
+                <small class="text-muted">Gerencie seus produtos, fotos e estoque em tempo real</small>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-success rounded-pill fw-semibold px-3" type="button" data-bs-toggle="collapse" data-bs-target="#formNovoProduto">
+                    <i class="bi bi-plus-lg me-1"></i> Anunciar Produto
+                </button>
+                <a href="/meus-pedidos" class="btn btn-outline-success rounded-pill fw-semibold px-3">
+                    <i class="bi bi-graph-up-arrow me-1"></i> Encomendas & Vendas
+                </a>
+            </div>
         </div>
 
-        <form action="/cadastrar-produto" method="post" enctype="multipart/form-data" class="row g-2 mb-4">
-            <div class="col-md-3">
-                <input type="text" name="nome" class="form-control" placeholder="Produto (ex: Bolo de Pote)" required>
-            </div>
-            <div class="col-md-3">
-                <input type="text" name="sabor" class="form-control" placeholder="Sabor (ex: Ninho c/ Nutella)" required>
-            </div>
-            <div class="col-md-2">
-                <input type="number" step="0.01" name="preco" class="form-control" placeholder="Preço (R$)" required>
-            </div>
-            <div class="col-md-2">
-                <input type="number" name="quantidade" class="form-control" placeholder="Qtd" required>
-            </div>
-            <div class="col-md-2">
-                <input type="file" name="arquivoFoto" accept="image/*" class="form-control" title="Foto do produto">
-            </div>
-            <div class="col-12 mt-2">
-                <button class="btn btn-success px-4">Publicar Produto</button>
-            </div>
-        </form>
+        <!-- FORMULÁRIO RETRÁTIL DE NOVO PRODUTO -->
+        <div class="collapse show mt-4 pt-3 border-top" id="formNovoProduto">
+            <form action="/cadastrar-produto" method="post" enctype="multipart/form-data" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Nome do Lanche</label>
+                    <input type="text" name="nome" class="form-control rounded-3" placeholder="Ex: Bolo de Pote" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Sabor / Recheio</label>
+                    <input type="text" name="sabor" class="form-control rounded-3" placeholder="Ex: Ninho com Nutella" required>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Preço (R$)</label>
+                    <input type="number" step="0.01" name="preco" class="form-control rounded-3" placeholder="8.00" required>
+                </div>
+                <div class="col-md-1">
+                    <label class="form-label small fw-semibold">Qtd</label>
+                    <input type="number" name="quantidade" class="form-control rounded-3" placeholder="10" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Foto do Produto</label>
+                    <input type="file" name="arquivoFoto" accept="image/*" class="form-control rounded-3">
+                </div>
+                <div class="col-12 text-end">
+                    <button class="btn btn-success rounded-pill px-4 fw-bold">
+                        <i class="bi bi-check2-circle me-1"></i> Publicar na Vitrine
+                    </button>
+                </div>
+            </form>
+        </div>
 
-        <!-- GERENCIAR MEUS PRODUTOS (ATUALIZAR E EXCLUIR) -->
-        <div th:if="${not #lists.isEmpty(meusProdutos)}">
-            <h6 class="text-muted">Meus Produtos Anunciados:</h6>
+        <!-- MEUS PRODUTOS CADASTRADOS -->
+        <div th:if="${not #lists.isEmpty(meusProdutos)}" class="mt-4 pt-3 border-top">
+            <h6 class="fw-bold text-muted mb-3">Seus itens ativos na vitrine:</h6>
             <div class="table-responsive">
-                <table class="table table-sm align-middle">
-                    <thead>
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
                         <tr>
-                            <th>Foto</th>
-                            <th>Produto</th>
+                            <th>Item</th>
                             <th>Sabor</th>
                             <th>Preço</th>
-                            <th>Estoque Atual</th>
-                            <th>Remover</th>
+                            <th>Estoque</th>
+                            <th class="text-end">Ação</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr th:each="mp : ${meusProdutos}">
-                            <td>
-                                <img th:if="${mp.fotoBase64 != null}" th:src="${mp.fotoBase64}" style="width: 45px; height: 45px; object-fit: cover; border-radius: 6px;">
-                                <span th:if="${mp.fotoBase64 == null}" class="badge bg-secondary">Sem foto</span>
+                            <td class="d-flex align-items-center gap-2">
+                                <img th:if="${mp.fotoBase64 != null}" th:src="${mp.fotoBase64}" style="width: 44px; height: 44px; object-fit: cover; border-radius: 10px;">
+                                <span th:if="${mp.fotoBase64 == null}" class="bg-light rounded-3 d-inline-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">🍔</span>
+                                <strong th:text="${mp.nome}"></strong>
                             </td>
-                            <td th:text="${mp.nome}"></td>
                             <td th:text="${mp.sabor}"></td>
-                            <td>R$ <span th:text="${#numbers.formatDecimal(mp.preco, 1, 2)}"></span></td>
+                            <td class="fw-semibold text-success">R$ <span th:text="${#numbers.formatDecimal(mp.preco, 1, 2)}"></span></td>
                             <td>
-                                <form th:action="@{'/atualizar-estoque/' + ${mp.id}}" method="post" class="d-flex gap-1" style="max-width: 170px;">
-                                    <input type="number" name="novaQuantidade" th:value="${mp.quantidade}" min="0" class="form-control form-control-sm">
-                                    <button class="btn btn-outline-success btn-sm">Salvar</button>
+                                <form th:action="@{'/atualizar-estoque/' + ${mp.id}}" method="post" class="d-flex gap-1" style="max-width: 155px;">
+                                    <input type="number" name="novaQuantidade" th:value="${mp.quantidade}" min="0" class="form-control form-control-sm rounded-3">
+                                    <button class="btn btn-outline-success btn-sm rounded-3" title="Atualizar Estoque"><i class="bi bi-check-lg"></i></button>
                                 </form>
                             </td>
-                            <td>
+                            <td class="text-end">
                                 <form th:action="@{'/excluir-produto/' + ${mp.id}}" method="post">
-                                    <button class="btn btn-outline-danger btn-sm">Excluir</button>
+                                    <button class="btn btn-outline-danger btn-sm rounded-pill px-3"><i class="bi bi-trash3"></i> Excluir</button>
                                 </form>
                             </td>
                         </tr>
@@ -143,48 +343,105 @@
         </div>
     </div>
 
-    <!-- VITRINE DE LANCHES -->
-    <h4 class="mb-3">Lanches Disponíveis Hoje</h4>
-    <div class="row g-3 mb-5">
+    <!-- VITRINE DIGITAL DE LANCHES -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0">🔥 Cardápio do Dia</h4>
+        <span class="text-muted small" id="contadorItens">Disponíveis agora</span>
+    </div>
+
+    <div class="row g-4 mb-5" id="listaProdutos">
         <div th:if="${#lists.isEmpty(produtos)}" class="col-12">
-            <div class="alert alert-secondary">Nenhum produto disponível no momento. Cadastre-se como vendedor para anunciar!</div>
+            <div class="card border-0 rounded-4 p-5 text-center shadow-sm">
+                <div class="display-4 mb-2">🍽️</div>
+                <h5 class="fw-bold">Nenhum lanche cadastrado ainda hoje</h5>
+                <p class="text-muted mb-0">Crie uma conta como Vendedor acima e seja o primeiro a anunciar no intervalo!</p>
+            </div>
         </div>
 
-        <div class="col-md-4" th:each="p : ${produtos}">
-            <div class="card h-100 shadow-sm overflow-hidden">
-                <img th:if="${p.fotoBase64 != null}" th:src="${p.fotoBase64}" class="card-img-top" style="height: 200px; object-fit: cover;" alt="Foto do produto">
-                <div th:if="${p.fotoBase64 == null}" class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 200px;">
-                    <span class="fs-1">🍔</span>
+        <div class="col-md-6 col-lg-4 item-vitrine" th:each="p : ${produtos}">
+            <div class="card product-card h-100 shadow-sm">
+                <div class="product-img-wrapper">
+                    <img th:if="${p.fotoBase64 != null}" th:src="${p.fotoBase64}" alt="Foto do produto">
+                    <div th:if="${p.fotoBase64 == null}" class="w-100 h-100 d-flex align-items-center justify-content-center">
+                        <span style="font-size: 4rem;">🍔</span>
+                    </div>
+                    <span class="stock-badge">
+                        <i class="bi bi-fire text-danger"></i> Restam <span th:text="${p.quantidade}">0</span>
+                    </span>
+                    <span class="price-pill">
+                        R$ <span th:text="${#numbers.formatDecimal(p.preco, 1, 2)}">0.00</span>
+                    </span>
                 </div>
 
-                <div class="card-body">
-                    <div class="d-flex justify-content-between">
-                        <h5 class="card-title mb-1" th:text="${p.nome}">Produto</h5>
-                        <span class="badge bg-success fs-6">R$ <span th:text="${#numbers.formatDecimal(p.preco, 1, 2)}">0.00</span></span>
-                    </div>
-                    <p class="text-muted mb-2">Sabor: <strong th:text="${p.sabor}">Sabor</strong></p>
-                    <p class="small mb-1">Vendedor: <span th:text="${p.vendedor.nome}">Aluno</span></p>
-                    <p class="small text-primary fw-bold">Restam <span th:text="${p.quantidade}">0</span> unidades</p>
+                <div class="card-body d-flex flex-column p-4">
+                    <h5 class="card-title fw-bold mb-1 nome-produto" th:text="${p.nome}">Produto</h5>
+                    <p class="text-muted small mb-3 sabor-produto">
+                        <i class="bi bi-stars text-warning"></i> Sabor: <strong th:text="${p.sabor}">Sabor</strong>
+                    </p>
 
-                    <form th:if="${usuario != null}" th:action="@{'/reservar/' + ${p.id}}" method="post" class="mt-3 border-top pt-2">
-                        <div class="row g-2">
-                            <div class="col-4">
-                                <input type="number" name="quantidade" value="1" min="1" th:max="${p.quantidade}" class="form-control form-control-sm" required>
-                            </div>
-                            <div class="col-8">
-                                <select name="horarioRetirada" class="form-select form-select-sm" required>
-                                    <option value="Intervalo Manhã (09:30)">Intervalo Manhã</option>
-                                    <option value="Almoço (12:00)">Almoço</option>
-                                    <option value="Intervalo Tarde (15:30)">Intervalo Tarde</option>
-                                </select>
-                            </div>
-                            <div class="col-12">
-                                <button class="btn btn-warning btn-sm w-100 fw-bold">Pedido Express (Reservar)</button>
-                            </div>
+                    <div class="d-flex align-items-center gap-2 mb-3 bg-light p-2 rounded-3">
+                        <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 30px; height: 30px; font-size: 0.8rem;">
+                            <span th:text="${#strings.substring(p.vendedor.nome,0,1)}">A</span>
                         </div>
-                    </form>
-                    <div th:if="${usuario == null}" class="text-muted small fst-italic mt-2">
-                        Faça login acima para reservar este lanche.
+                        <div class="small">
+                            <span class="text-muted">Vendido por</span> <strong th:text="${p.vendedor.nome}">Aluno</strong>
+                        </div>
+                    </div>
+
+                    <div class="mt-auto">
+       <form th:if="${usuario != null}" th:action="@{'/reservar/' + ${p.id}}" method="post">
+    <div class="row g-2 mb-2">
+        <div class="col-4">
+            <input type="number" name="quantidade" value="1" min="1" th:max="${p.quantidade}" class="form-control form-control-sm rounded-3 text-center fw-bold" required>
+        </div>
+        <div class="col-8">
+            <select name="horarioRetirada" class="form-select form-select-sm rounded-3" required>
+                <option value="Intervalo Manhã (09:30)">☀️ Intervalo Manhã</option>
+                <option value="Almoço (12:00)">🍽️ Almoço (12:00)</option>
+                <option value="Intervalo Tarde (15:30)">🌤️ Intervalo Tarde</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- FORMA DE PAGAMENTO OBRIGATÓRIA -->
+    <div class="mb-2">
+        <select name="formaPagamento" class="form-select form-select-sm rounded-3 fw-semibold" onchange="alternarPagamento(this)" required>
+            <option value="PIX">💠 Pagar agora via PIX</option>
+            <option value="DINHEIRO">💵 Pagar em Espécie (Dinheiro)</option>
+        </select>
+    </div>
+
+    <!-- BLOCO PIX -->
+    <div class="bloco-pix bg-success bg-opacity-10 border border-success rounded-3 p-2 mb-2 small">
+        <div class="fw-bold text-success mb-1"><i class="bi bi-qr-code"></i> Chave PIX (Celular):</div>
+        <div class="user-select-all fw-semibold mb-1" th:text="${p.vendedor.telefone}"></div>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="confirmouPix" value="SIM" th:id="'pix_' + ${p.id}">
+            <label class="form-check-label small fw-medium" th:for="'pix_' + ${p.id}">
+                Já efetuei o pagamento PIX
+            </label>
+        </div>
+    </div>
+
+    <!-- BLOCO DINHEIRO / TROCO (OCULTO POR PADRÃO) -->
+    <div class="bloco-dinheiro bg-warning bg-opacity-10 border border-warning rounded-3 p-2 mb-2 small d-none">
+        <label class="fw-semibold mb-1 d-block">Precisa de troco?</label>
+        <select name="precisaTroco" class="form-select form-select-sm rounded-3 mb-1" onchange="alternarTroco(this)">
+            <option value="NAO">Não preciso de troco (valor exato)</option>
+            <option value="SIM">Sim, preciso de troco</option>
+        </select>
+        <input type="text" name="valorTroco" class="form-control form-control-sm rounded-3 d-none campo-valor-troco" placeholder="Troco para quanto? (Ex: 20,00)">
+    </div>
+
+    <button class="btn btn-express w-100">
+        ⚡ Confirmar & Reservar
+    </button>
+</form>
+                        
+
+                        <div th:if="${usuario == null}" class="text-center bg-light rounded-3 p-2 small text-muted">
+                            <i class="bi bi-lock-fill text-success"></i> Faça login acima para reservar
+                        </div>
                     </div>
                 </div>
             </div>
@@ -192,5 +449,51 @@
     </div>
 
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Busca instantânea na vitrine sem recarregar a página
+    function filtrarProdutos() {
+        const termo = document.getElementById('campoBusca').value.toLowerCase();
+        const cards = document.querySelectorAll('.item-vitrine');
+        let visiveis = 0;
+
+        cards.forEach(card => {
+            const nome = card.querySelector('.nome-produto').innerText.toLowerCase();
+            const sabor = card.querySelector('.sabor-produto').innerText.toLowerCase();
+            if (nome.includes(termo) || sabor.includes(termo)) {
+                card.style.display = '';
+                visiveis++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+    function alternarPagamento(select) {
+        const form = select.closest('form');
+        const blocoPix = form.querySelector('.bloco-pix');
+        const blocoDinheiro = form.querySelector('.bloco-dinheiro');
+
+        if (select.value === 'PIX') {
+            blocoPix.classList.remove('d-none');
+            blocoDinheiro.classList.add('d-none');
+        } else {
+            blocoPix.classList.add('d-none');
+            blocoDinheiro.classList.remove('d-none');
+        }
+    }
+
+    function alternarTroco(select) {
+        const inputTroco = select.parentElement.querySelector('.campo-valor-troco');
+        if (select.value === 'SIM') {
+            inputTroco.classList.remove('d-none');
+            inputTroco.required = true;
+        } else {
+            inputTroco.classList.add('d-none');
+            inputTroco.required = false;
+            inputTroco.value = '';
+        }
+    }
+</script>
 </body>
 </html>
