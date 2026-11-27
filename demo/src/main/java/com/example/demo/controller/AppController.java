@@ -40,13 +40,9 @@ public class AppController {
         model.addAttribute("usuario", logado);
         model.addAttribute("erro", erro);
         model.addAttribute("produtos", produtoRepo.findByQuantidadeGreaterThanAndAtivoTrue(0));
-        
-        if (logado != null && "VENDEDOR".equals(logado.getTipo())) {
-            model.addAttribute("meusProdutos", produtoRepo.findByVendedorAndAtivoTrue(logado));
-        }
         return "index";
     }
-    
+
     @GetMapping("/login")
     public String loginPage(Model model, HttpSession session, @RequestParam(required = false) String erro) {
         if (session.getAttribute("usuarioLogado") != null) {
@@ -56,12 +52,27 @@ public class AppController {
         return "login";
     }
 
+    @GetMapping("/minha-loja")
+    public String minhaLoja(Model model, HttpSession session, @RequestParam(required = false) String erro) {
+        Usuario logado = (Usuario) session.getAttribute("usuarioLogado");
+        if (logado == null) {
+            return "redirect:/login";
+        }
+        if (!"VENDEDOR".equals(logado.getTipo())) {
+            return "redirect:/?erro=Apenas+vendedores+podem+acessar+a+lojinha";
+        }
+        model.addAttribute("usuario", logado);
+        model.addAttribute("erro", erro);
+        model.addAttribute("meusProdutos", produtoRepo.findByVendedorAndAtivoTrue(logado));
+        return "vendedor";
+    }
+
     @PostMapping("/cadastrar-usuario")
     public String cadastrarUsuario(Usuario usuario, HttpSession session) {
         String email = usuario.getEmailInstitucional() != null ? usuario.getEmailInstitucional().trim().toLowerCase() : "";
-        
+
         if (!email.contains("@") || (!email.contains("if") && !email.endsWith(".edu.br"))) {
-            return "redirect:/?erro=Use+um+email+institucional+valido+do+IF";
+            return "redirect:/login?erro=Use+um+email+institucional+valido+do+IF";
         }
 
         usuario.setEmailInstitucional(email);
@@ -84,7 +95,7 @@ public class AppController {
             session.setAttribute("usuarioLogado", usuario);
             return "redirect:/";
         }
-        return "redirect:/?erro=Email+institucional+ou+senha+invalidos";
+        return "redirect:/login?erro=Email+institucional+ou+senha+invalidos";
     }
 
     @GetMapping("/logout")
@@ -108,7 +119,7 @@ public class AppController {
             produto.setVendedor(logado);
             produtoRepo.save(produto);
         }
-        return "redirect:/";
+        return "redirect:/minha-loja";
     }
 
     @PostMapping("/atualizar-estoque/{id}")
@@ -119,7 +130,7 @@ public class AppController {
             produto.setQuantidade(novaQuantidade);
             produtoRepo.save(produto);
         }
-        return "redirect:/";
+        return "redirect:/minha-loja";
     }
 
     @PostMapping("/excluir-produto/{id}")
@@ -131,7 +142,7 @@ public class AppController {
             produto.setQuantidade(0);
             produtoRepo.save(produto);
         }
-        return "redirect:/";
+        return "redirect:/minha-loja";
     }
 
     @PostMapping("/reservar/{produtoId}")
