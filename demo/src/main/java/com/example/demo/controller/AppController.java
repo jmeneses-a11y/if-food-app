@@ -81,6 +81,10 @@ public class AppController {
         }
         usuarioRepo.save(usuario);
         session.setAttribute("usuarioLogado", usuario);
+
+        if ("VENDEDOR".equals(usuario.getTipo())) {
+            return "redirect:/minha-loja";
+        }
         return "redirect:/";
     }
 
@@ -93,6 +97,9 @@ public class AppController {
         }
         if (usuario != null) {
             session.setAttribute("usuarioLogado", usuario);
+            if ("VENDEDOR".equals(usuario.getTipo())) {
+                return "redirect:/minha-loja";
+            }
             return "redirect:/";
         }
         return "redirect:/login?erro=Email+institucional+ou+senha+invalidos";
@@ -194,7 +201,7 @@ public class AppController {
     @GetMapping("/meus-pedidos")
     public String meusPedidos(Model model, HttpSession session) {
         Usuario logado = (Usuario) session.getAttribute("usuarioLogado");
-        if (logado == null) return "redirect:/";
+        if (logado == null) return "redirect:/login";
 
         List<Pedido> compras = pedidoRepo.findByComprador(logado);
         List<Pedido> vendas = pedidoRepo.findByProdutoVendedor(logado);

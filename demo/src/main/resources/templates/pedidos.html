@@ -52,9 +52,15 @@
             <span class="bg-white text-success rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">🍔</span>
             <span>IF-FOOD</span>
         </a>
-        <a href="/" class="btn btn-light btn-sm rounded-pill fw-bold px-3">
-            <i class="bi bi-arrow-left me-1"></i> Voltar ao Cardápio
-        </a>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <a th:if="${usuario.tipo == 'VENDEDOR'}" href="/minha-loja" class="btn btn-warning btn-sm rounded-pill fw-semibold px-3 text-dark shadow-sm">
+                <i class="bi bi-shop me-1"></i> Minha Lojinha
+            </a>
+            <a href="/" class="btn btn-light btn-sm rounded-pill fw-bold px-3">
+                <i class="bi bi-grid me-1"></i> Cardápio
+            </a>
+            <a href="/logout" class="btn btn-outline-light btn-sm rounded-pill px-3">Sair</a>
+        </div>
     </div>
 </nav>
 
@@ -89,8 +95,8 @@
                         <i class="bi bi-clock-fill text-warning me-1"></i> <span th:text="${c.horarioRetirada}"></span>
                     </span>
                     <span class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill px-3 py-2">
-    <i class="bi bi-wallet2 me-1"></i> <span th:text="${c.formaPagamento}"></span> — <span th:text="${c.detalheTroco}"></span>
-</span>
+                        <i class="bi bi-wallet2 me-1"></i> <span th:text="${c.formaPagamento}"></span> — <span th:text="${c.detalheTroco}"></span>
+                    </span>
                 </div>
 
                 <!-- STATUS VISUAL -->
@@ -130,7 +136,12 @@
     <!-- PAINEL DO VENDEDOR: RELATÓRIO + ENCOMENDAS -->
     <div th:if="${usuario.tipo == 'VENDEDOR'}">
         <hr class="my-4">
-        <h4 class="fw-bold mb-3 text-success"><i class="bi bi-bar-chart-fill me-2"></i>Painel de Gestão & Vendas</h4>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h4 class="fw-bold mb-0 text-success"><i class="bi bi-bar-chart-fill me-2"></i>Painel de Gestão & Vendas</h4>
+            <a href="/minha-loja" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-semibold">
+                <i class="bi bi-shop me-1"></i> Gerenciar Produtos & Estoque
+            </a>
+        </div>
 
         <div class="row g-3 mb-4">
             <div class="col-md-6">
@@ -158,7 +169,13 @@
         </div>
 
         <h5 class="fw-bold mb-3">Encomendas Recebidas</h5>
-        <div class="row g-3">
+
+        <div th:if="${#lists.isEmpty(vendas)}" class="card border-0 rounded-4 p-4 text-center shadow-sm">
+            <p class="text-muted mb-2">Nenhuma encomenda recebida até o momento.</p>
+            <div><a href="/minha-loja" class="btn btn-success rounded-pill px-4">Ir para Minha Lojinha</a></div>
+        </div>
+
+        <div class="row g-3" th:if="${not #lists.isEmpty(vendas)}">
             <div class="col-md-6" th:each="v : ${vendas}">
                 <div class="card order-card shadow-sm p-4 h-100 border-start border-4 border-success">
                     <div class="d-flex justify-content-between align-items-start mb-2">
@@ -174,10 +191,10 @@
                         Status: <strong th:text="${v.status}"></strong>
                     </p>
                     <div class="mb-3">
-    <span class="badge bg-warning text-dark rounded-pill px-3 py-2">
-        <i class="bi bi-cash-stack me-1"></i> Pagamento: <strong th:text="${v.formaPagamento}"></strong> (<span th:text="${v.detalheTroco}"></span>)
-    </span>
-</div>
+                        <span class="badge bg-warning text-dark rounded-pill px-3 py-2">
+                            <i class="bi bi-cash-stack me-1"></i> Pagamento: <strong th:text="${v.formaPagamento}"></strong> (<span th:text="${v.detalheTroco}"></span>)
+                        </span>
+                    </div>
 
                     <div class="mt-auto d-flex gap-2 flex-wrap">
                         <a th:href="@{'https://wa.me/55' + ${v.comprador.telefone} + '?text=Olá ' + ${v.comprador.nome} + '! Seu Pedido Express do IF-FOOD (' + ${v.produto.nome} + ') está PRONTO para retirada!'}"
