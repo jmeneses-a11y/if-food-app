@@ -46,6 +46,15 @@ public class AppController {
         }
         return "index";
     }
+    
+    @GetMapping("/login")
+    public String loginPage(Model model, HttpSession session, @RequestParam(required = false) String erro) {
+        if (session.getAttribute("usuarioLogado") != null) {
+            return "redirect:/";
+        }
+        model.addAttribute("erro", erro);
+        return "login";
+    }
 
     @PostMapping("/cadastrar-usuario")
     public String cadastrarUsuario(Usuario usuario, HttpSession session) {
