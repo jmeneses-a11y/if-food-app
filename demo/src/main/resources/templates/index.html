@@ -290,23 +290,47 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+    function atualizarContadorBusca() {
+        const contador = document.getElementById('contadorItens');
+        const cards = document.querySelectorAll('.item-vitrine');
+        const termo = document.getElementById('campoBusca').value.trim();
+
+        if (!contador || cards.length === 0) return;
+
+        let visiveis = 0;
+        cards.forEach(card => {
+            if (card.style.display !== 'none') {
+                visiveis++;
+            }
+        });
+
+        if (visiveis === 0) {
+            contador.innerText = 'Nenhum lanche encontrado';
+        } else if (!termo) {
+            contador.innerText = visiveis === 1 ? '1 lanche disponível agora' : `${visiveis} lanches disponíveis agora`;
+        } else {
+            contador.innerText = visiveis === 1 ? '1 resultado encontrado' : `${visiveis} resultados encontrados`;
+        }
+    }
+
     // Busca instantânea na vitrine sem recarregar a página
     function filtrarProdutos() {
         const termo = document.getElementById('campoBusca').value.toLowerCase();
         const cards = document.querySelectorAll('.item-vitrine');
-        let visiveis = 0;
 
         cards.forEach(card => {
             const nome = card.querySelector('.nome-produto').innerText.toLowerCase();
             const sabor = card.querySelector('.sabor-produto').innerText.toLowerCase();
             if (nome.includes(termo) || sabor.includes(termo)) {
                 card.style.display = '';
-                visiveis++;
             } else {
                 card.style.display = 'none';
             }
         });
+
+        atualizarContadorBusca();
     }
+
     function alternarPagamento(select) {
         const form = select.closest('form');
         const blocoPix = form.querySelector('.bloco-pix');
@@ -332,6 +356,8 @@
             inputTroco.value = '';
         }
     }
+
+    document.addEventListener('DOMContentLoaded', atualizarContadorBusca);
 </script>
 </body>
 </html>
