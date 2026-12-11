@@ -1,5 +1,6 @@
 package com.example.demo.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -25,6 +26,9 @@ public class Pedido {
     private String detalheTroco;   // Ex: "Não precisa de troco" ou "Troco para R$ 20,00"
     private String status;         // RESERVADO, PRONTO, ENTREGUE, CANCELADO
 
+    @Column(columnDefinition = "TEXT")
+    private String comprovantePixBase64;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -48,4 +52,7 @@ public class Pedido {
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public String getComprovantePixBase64() { return comprovantePixBase64; }
+    public void setComprovantePixBase64(String comprovantePixBase64) { this.comprovantePixBase64 = comprovantePixBase64; }
 }

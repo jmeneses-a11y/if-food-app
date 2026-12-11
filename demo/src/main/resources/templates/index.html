@@ -227,7 +227,7 @@
                     </div>
 
                     <div class="mt-auto">
-                        <form th:if="${usuario != null}" th:action="@{'/reservar/' + ${p.id}}" method="post">
+                        <form th:if="${usuario != null}" th:action="@{'/reservar/' + ${p.id}}" method="post" enctype="multipart/form-data">
                             <div class="row g-2 mb-2">
                                 <div class="col-4">
                                     <input type="number" name="quantidade" value="1" min="1" th:max="${p.quantidade}" class="form-control form-control-sm rounded-3 text-center fw-bold" required>
@@ -252,7 +252,15 @@
                             <!-- BLOCO PIX -->
                             <div class="bloco-pix bg-success bg-opacity-10 border border-success rounded-3 p-2 mb-2 small">
                                 <div class="fw-bold text-success mb-1"><i class="bi bi-qr-code"></i> Chave PIX (Celular):</div>
-                                <div class="user-select-all fw-semibold mb-1" th:text="${p.vendedor.telefone}"></div>
+                                <div class="user-select-all fw-semibold mb-2" th:text="${p.vendedor.telefone}"></div>
+
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold mb-1" th:for="'comprovante_' + ${p.id}">
+                                        Comprovante do PIX (foto/imagem)
+                                    </label>
+                                    <input type="file" name="comprovantePix" accept="image/*" class="form-control form-control-sm rounded-3" th:id="'comprovante_' + ${p.id}">
+                                </div>
+
                                 <div class="form-check">
                                     <input class="form-check-input" type="checkbox" name="confirmouPix" value="SIM" th:id="'pix_' + ${p.id}">
                                     <label class="form-check-label small fw-medium" th:for="'pix_' + ${p.id}">

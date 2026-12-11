@@ -160,16 +160,29 @@ public class AppController {
                            @RequestParam(required = false) String precisaTroco,
                            @RequestParam(required = false) String valorTroco,
                            @RequestParam(required = false) String confirmouPix,
-                           HttpSession session) {
+                           @RequestParam(value = "comprovantePix", required = false) MultipartFile comprovantePix,
+                           HttpSession session) throws IOException {
         Usuario logado = (Usuario) session.getAttribute("usuarioLogado");
         Produto produto = produtoRepo.findById(produtoId).orElse(null);
 
-        if (logado == null || produto == null || !produto.isAtivo() || produto.getQuantidade() < quantidade) {
+        if (logado == null || produto == null || !produto.isAtivo() || quantidade == null || quantidade <= 0 || produto.getQuantidade() < quantidade) {
             return "redirect:/?erro=Nao+foi+possivel+realizar+a+reserva.+Verifique+o+estoque.";
         }
 
-        if ("PIX".equals(formaPagamento) && confirmouPix == null) {
-            return "redirect:/?erro=Para+reservar+via+PIX,+efetue+o+pagamento+e+marque+a+confirmacao.";
+        String comprovanteBase64 = null;
+        if ("PIX".equals(formaPagamento)) {
+            if (confirmouPix == null) {
+                return "redirect:/?erro=Para+reservar+via+PIX,+efetue+o+pagamento+e+marque+a+confirmacao.";
+            }
+            if (comprovantePix == null || comprovantePix.isEmpty()) {
+                return "redirect:/?erro=Para+reservar+via+PIX,+anexe+a+foto+do+comprovante.";
+            }
+            String tipoArquivo = comprovantePix.getContentType();
+            if (tipoArquivo == null || !tipoArquivo.startsWith("image/")) {
+                return "redirect:/?erro=Envie+uma+imagem+valida+para+o+comprovante+do+PIX.";
+            }
+            String base64 = Base64.getEncoder().encodeToString(comprovantePix.getBytes());
+            comprovanteBase64 = "data:" + tipoArquivo + ";base64," + base64;
         }
 
         produto.setQuantidade(produto.getQuantidade() - quantidade);
@@ -181,6 +194,7 @@ public class AppController {
         pedido.setQuantidade(quantidade);
         pedido.setHorarioRetirada(horarioRetirada);
         pedido.setFormaPagamento(formaPagamento);
+        pedido.setComprovantePixBase64(comprovanteBase64);
 
         if ("DINHEIRO".equals(formaPagamento)) {
             if ("SIM".equals(precisaTroco) && valorTroco != null && !valorTroco.trim().isEmpty()) {
