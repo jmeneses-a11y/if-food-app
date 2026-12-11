@@ -99,10 +99,14 @@
                             <td>
                                 <span class="badge bg-light text-dark border" th:text="${c.formaPagamento}"></span>
                                 <div class="small text-muted" th:text="${c.detalheTroco}"></div>
-                                <div th:if="${c.comprovantePixBase64 != null}" class="mt-1">
-                                    <a th:href="${c.comprovantePixBase64}" target="_blank" class="btn btn-outline-success btn-sm py-0 px-2 rounded-pill" style="font-size: 0.75rem;">
+                                <div th:if="${c.comprovantePixBase64 != null and !#strings.isEmpty(c.comprovantePixBase64)}" class="mt-1">
+                                    <button type="button"
+                                            class="btn btn-outline-success btn-sm py-0 px-2 rounded-pill"
+                                            style="font-size: 0.75rem;"
+                                            th:attr="data-comprovante=${c.comprovantePixBase64}"
+                                            onclick="abrirComprovante(this)">
                                         <i class="bi bi-image"></i> Ver comprovante
-                                    </a>
+                                    </button>
                                 </div>
                             </td>
                             <td>
@@ -182,10 +186,14 @@
                             <td>
                                 <span class="badge bg-light text-dark border" th:text="${v.formaPagamento}"></span>
                                 <div class="small text-muted" th:text="${v.detalheTroco}"></div>
-                                <div th:if="${v.comprovantePixBase64 != null}" class="mt-1">
-                                    <a th:href="${v.comprovantePixBase64}" target="_blank" class="btn btn-outline-success btn-sm py-0 px-2 rounded-pill" style="font-size: 0.75rem;">
+                                <div th:if="${v.comprovantePixBase64 != null and !#strings.isEmpty(v.comprovantePixBase64)}" class="mt-1">
+                                    <button type="button"
+                                            class="btn btn-outline-success btn-sm py-0 px-2 rounded-pill"
+                                            style="font-size: 0.75rem;"
+                                            th:attr="data-comprovante=${v.comprovantePixBase64}"
+                                            onclick="abrirComprovante(this)">
                                         <i class="bi bi-image"></i> Ver comprovante
-                                    </a>
+                                    </button>
                                 </div>
                             </td>
                             <td>
@@ -217,6 +225,30 @@
 
 </div>
 
+<!-- Modal do Comprovante PIX -->
+<div class="modal fade" id="modalComprovante" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 border-0">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold"><i class="bi bi-receipt text-success me-2"></i>Comprovante PIX</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body text-center bg-light">
+                <img id="imgComprovanteModal" src="" alt="Comprovante PIX" class="img-fluid rounded-3 shadow-sm" style="max-height: 75vh;">
+            </div>
+        </div>
+    </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function abrirComprovante(botao) {
+        const imgSrc = botao.getAttribute('data-comprovante');
+        const imgEl = document.getElementById('imgComprovanteModal');
+        imgEl.src = imgSrc || '';
+        const modal = new bootstrap.Modal(document.getElementById('modalComprovante'));
+        modal.show();
+    }
+</script>
 </body>
 </html>
